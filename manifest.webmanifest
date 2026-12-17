@@ -1,0 +1,17 @@
+{
+  "name": "霓虹彈幕英雄 — Bullet Hell Heroes",
+  "short_name": "Bullet Hell",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060814",
+  "theme_color": "#060814",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

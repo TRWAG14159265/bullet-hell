@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#060814" />
+  <title>霓虹彈幕英雄 — Bullet Hell Heroes</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Compact Arcade HUD -->
+    <header class="hud">
+      <div class="hud-group">
+        <div class="stat-pill">
+          <span>SCORE</span>
+          <strong id="scoreVal">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span>STAGE</span>
+          <strong id="stageVal">1</strong>
+        </div>
+        <div class="stat-pill graze">
+          <span>GRAZE</span>
+          <strong id="grazeVal">0</strong>
+        </div>
+      </div>
+
+      <div class="hud-tools">
+        <button id="btnMenu" class="icon-btn" type="button" title="選單 / 切換英雄">⚙️</button>
+        <button id="btnMusic" class="icon-btn" type="button" title="背景音樂">🎵</button>
+        <button id="btnSfx" class="icon-btn" type="button" title="音效">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Portrait Bullet-Hell Stage -->
+    <main class="stage-wrap">
+      <div class="stage-box">
+        <canvas id="gameCanvas" aria-label="霓虹彈幕射擊舞台"></canvas>
+
+        <!-- Boss HP Overlay Header (shown during Boss encounters) -->
+        <div id="bossHud" class="boss-hud hidden">
+          <div class="boss-row">
+            <span id="bossName" class="boss-name">CRIMSON SERAPH</span>
+            <span id="bossPhases" class="boss-phases">★★★</span>
+          </div>
+          <div class="boss-bar-bg"><div id="bossHpFill" class="boss-bar-fill"></div></div>
+          <div id="spellName" class="spell-name">《雙生玫瑰螺旋》</div>
+        </div>
+
+        <!-- Stage / Boss Warning Toast -->
+        <div id="stageToast" class="stage-toast hidden"></div>
+
+        <!-- Bottom In-Stage Life + Special Skill Trigger -->
+        <div id="playHud" class="play-hud hidden">
+          <div class="life-col">
+            <div id="hpHearts" class="hearts">♥♥♥♥</div>
+            <div class="energy-wrap">
+              <div class="energy-track"><div id="energyFill" class="energy-fill"></div></div>
+              <span id="pwrTag" class="pwr-tag">PWR 1</span>
+            </div>
+          </div>
+          <button id="btnSkill" class="skill-btn" type="button">
+            <span id="skillIco">💥</span>
+            <span id="skillName">星爆消彈</span>
+            <small id="skillCount">×2</small>
+          </button>
+        </div>
+
+        <!-- Hero & Difficulty Selection Overlay -->
+        <div id="menuOverlay" class="overlay">
+          <div class="menu-card">
+            <div class="menu-tag">DANMAKU ARCADE EDITION</div>
+            <h1 class="menu-title">BULLET HELL</h1>
+            <p class="menu-sub">極小核心判定 × 華麗幾何彈幕 × 擦彈消彈大招</p>
+
+            <div class="opt-group">
+              <div class="opt-label">選擇出擊英雄</div>
+              <div id="heroPicker" class="hero-grid">
+                <button class="hero-btn active" type="button" data-hero="valkyrie">
+                  <span class="h-ico">⚡</span>
+                  <strong>紅蓮遊俠</strong>
+                  <small>扇形擴散・全屏消彈</small>
+                </button>
+                <button class="hero-btn" type="button" data-hero="chrono">
+                  <span class="h-ico">🔮</span>
+                  <strong>時光法師</strong>
+                  <small>追蹤飛彈・時間減速</small>
+                </button>
+                <button class="hero-btn" type="button" data-hero="phantom">
+                  <span class="h-ico">💠</span>
+                  <strong>蒼藍劍影</strong>
+                  <small>集中光束・幻影無敵</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <div class="opt-label">彈幕難度</div>
+              <div id="diffPicker" class="diff-grid">
+                <button class="diff-btn" type="button" data-diff="easy">輕鬆<small>敵血0.65×・慢彈</small></button>
+                <button class="diff-btn active" type="button" data-diff="normal">標準<small>敵血1.0×・均衡</small></button>
+                <button class="diff-btn" type="button" data-diff="hard">困難<small>敵血1.6×・密集</small></button>
+                <button class="diff-btn" type="button" data-diff="lunatic">瘋狂<small>敵血2.4×・地獄</small></button>
+              </div>
+            </div>
+
+            <button id="btnStart" class="start-btn" type="button">▶ 出擊迎戰</button>
+            <p class="ctrl-hint">手機：任意處單指拖曳移動・第二指或右下角放招<br>電腦：滑鼠拖曳／WASD・空白鍵／右鍵放招（支援 Xbox 搖桿）</p>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overOverlay" class="overlay hidden">
+          <div class="menu-card">
+            <div class="menu-tag over">MISSION FAILED</div>
+            <h2 class="menu-title">機體擊墜</h2>
+            <div class="res-grid">
+              <div><span>最終分數</span><strong id="overScore">0</strong></div>
+              <div><span>最高紀錄</span><strong id="overBest">0</strong></div>
+              <div><span>抵達關卡</span><strong id="overStage">1</strong></div>
+              <div><span>擦彈總數</span><strong id="overGraze">0</strong></div>
+            </div>
+            <div class="over-actions">
+              <button id="btnRetry" class="start-btn" type="button">↺ 立刻再戰</button>
+              <button id="btnBackMenu" class="sec-btn" type="button">⚙️ 切換英雄 / 難度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./audio.js?v=4"></script>
+  <script src="./game.js?v=4"></script>
+</body>
+</html>
